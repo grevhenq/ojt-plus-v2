@@ -230,16 +230,23 @@ describe('OJT logs: time calculation and workflow', () => {
     const done = await log(jamie, { id: r.id, work_date: r.work_date, time_in: '08:00', time_out: '17:00', break_start: '12:00', break_end: '13:00', accomplishments: 'Clocked out', submit: true });
     assert.deepEqual([done.status, done.rendered_minutes], ['SUBMITTED', 480]);
   });
-  test('submitted logs cannot be silently modified — not even by the owner of the database', async () => {
+  test('submitted logs change only through edit/delete RPCs — never by direct SQL', async () => {
     const r = await log(alex, { work_date: await db.daysAgo(20), time_in: '08:00', time_out: '17:00', accomplishments: 'Original', submit: true });
     await rejects(log(alex, { id: r.id, work_date: r.work_date, time_in: '08:00', time_out: '18:00', accomplishments: 'Edited' }), /already submitted/);
     await rejects(db.sql(`update public.ojt_logs set accomplishments = 'tampered' where id = $1`, [r.id]), /locked/);
-    await rejects(db.sql(`delete from public.ojt_logs where id = $1`, [r.id]), /cannot be deleted/);
+    await rejects(db.sql(`delete from public.ojt_logs where id = $1`, [r.id]), /delete_ojt_log/);
     await rejects(db.as(alex, 'select public.delete_draft_log($1)', [r.id]), /Only your own drafts/);
+  });
+  test('owners can delete any of their logs, with its edit history; others cannot', async () => {
+    const r = await log(alex, { work_date: await db.daysAgo(23), time_in: '08:00', time_out: '17:00', accomplishments: 'To delete', submit: true });
+    await db.as(alex, 'select public.correct_ojt_log($1,$2::jsonb,$3)', [r.id, JSON.stringify({ work_date: r.work_date, time_in: '08:00', time_out: '16:00', accomplishments: 'Edited' }), '']);
+    await rejects(db.as(jamie, 'select public.delete_ojt_log($1)', [r.id]), /Only your own/);
+    await db.as(alex, 'select public.delete_ojt_log($1)', [r.id]);
+    assert.equal((await db.sql('select * from public.ojt_logs where id = $1', [r.id])).length, 0);
+    assert.equal((await db.sql('select * from public.ojt_log_revisions where log_id = $1', [r.id])).length, 0);
   });
   test('correction workflow keeps the original in an append-only revision', async () => {
     const r = await log(alex, { work_date: await db.daysAgo(21), time_in: '08:00', time_out: '17:00', accomplishments: 'Typo here', submit: true });
-    await rejects(db.as(alex, 'select public.correct_ojt_log($1,$2::jsonb,$3)', [r.id, JSON.stringify({ ...r, time_out: '16:00' }), 'x']), /at least 5/);
     const c = await db.asOne(alex, 'select * from public.correct_ojt_log($1,$2::jsonb,$3)',
       [r.id, JSON.stringify({ work_date: r.work_date, time_in: '08:00', time_out: '16:00', accomplishments: 'Fixed typo' }), 'Left one hour early']);
     assert.deepEqual([c.status, c.revision, c.rendered_minutes, c.accomplishments], ['CORRECTED', 1, 480, 'Fixed typo']);
@@ -247,8 +254,11 @@ describe('OJT logs: time calculation and workflow', () => {
     assert.equal(rev.snapshot.accomplishments, 'Typo here');
     assert.equal(rev.snapshot.time_out, '17:00:00');
     await rejects(db.sql('update public.ojt_log_revisions set reason = $1 where log_id = $2', ['hacked', r.id]), /append-only/);
-    await rejects(db.as(alex, 'select public.correct_ojt_log($1,$2::jsonb,$3)',
-      [r.id, JSON.stringify({ work_date: await db.daysAgo(22), time_in: '08:00', time_out: '16:00', accomplishments: 'x' }), 'Moving date']), /date of a submitted log/);
+    const moved = await db.asOne(alex, 'select * from public.correct_ojt_log($1,$2::jsonb,$3)',
+      [r.id, JSON.stringify({ work_date: await db.daysAgo(22), time_in: '08:00', time_out: '16:00', accomplishments: 'x' }), '']);
+    assert.equal(moved.revision, 2);
+    assert.ok(new Date(moved.work_date).getTime() !== new Date(r.work_date).getTime(), 'date moved');
+    assert.equal((await db.asOne(alex, 'select reason from public.ojt_log_revisions where log_id = $1 and revision = 2', [r.id])).reason, 'Edited by the intern');
   });
   test('drafts can be deleted by their owner only', async () => {
     const r = await log(alex, { work_date: await db.daysAgo(30), time_in: '08:00' });

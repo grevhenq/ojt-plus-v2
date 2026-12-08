@@ -56,18 +56,20 @@ describe('Logs', () => {
     await assert.rejects(be.saveLog({ id: sub.id, work_date: d, time_in: '07:00', time_out: '17:00', accomplishments: 'Done' }), /correction/);
     await assert.rejects(be.deleteDraft(sub.id), /drafts/);
   });
-  test('corrections need a reason, keep a revision snapshot and cannot change the date', async () => {
+  test('submitted logs can be edited (date too, note optional) and deleted, keeping revisions', async () => {
     await as('5193');
     const d = W.OJTCore.addDays(today(), -62);
     const l = await be.saveLog({ work_date: d, time_in: '08:00', time_out: '17:00', accomplishments: 'Done', submit: true });
-    await assert.rejects(be.correctLog(l.id, { work_date: d, time_in: '08:00', time_out: '18:00', accomplishments: 'Done' }, 'no'), /at least 5/);
-    await assert.rejects(be.correctLog(l.id, { work_date: W.OJTCore.addDays(d, -1), time_in: '08:00', time_out: '18:00', accomplishments: 'Done' }, 'Wrong date'), /date/);
-    const c = await be.correctLog(l.id, { work_date: d, time_in: '08:00', time_out: '18:30', accomplishments: 'Done' }, 'Stayed late');
+    const c = await be.correctLog(l.id, { work_date: d, time_in: '08:00', time_out: '18:30', accomplishments: 'Done' }, '');
     assert.equal(c.status, 'CORRECTED');
     assert.equal(c.overtime_minutes, 150);   // 08:00–18:30 with no break = 630 min, 150 past 8 h
     const revs = await be.revisions(l.id);
     assert.equal(revs.length, 1);
     assert.equal(revs[0].snapshot.time_out, '17:00:00');
+    const moved = await be.correctLog(l.id, { work_date: W.OJTCore.addDays(d, -1), time_in: '08:00', time_out: '17:00', accomplishments: 'Done' }, 'Wrong date');
+    assert.equal(moved.work_date, W.OJTCore.addDays(d, -1));
+    await be.deleteLog(l.id);
+    assert.ok(!(await be.myLogs()).some((x) => x.id === l.id));
   });
 });
 

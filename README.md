@@ -2,7 +2,9 @@
 
 OJT+ is a web app for internship groups. Each member logs daily on-the-job training (OJT) hours, writes weekly accomplishment reports, and the group splits shared expenses and settles them. It is one `index.html` file you can host on GitHub Pages, backed by Supabase (Postgres, Auth, Storage and Edge Functions).
 
-> **Try it now:** open `index.html` from a local web server (see below). With no backend configured it runs in **Preview mode**: sample data in memory, nothing saved. The Preview sample PINs are **4821** (Alex, admin), **7364** (Jamie), **5193** (Taylor) and **3047** (Chris). They exist only inside the Preview code path, not in any database.
+> **Fresh start:** with no backend configured, OJT+ runs in **Local mode**: it starts empty, the first visitor creates their own account (name + 4-digit PIN), and all data is saved in that browser only. Connect Supabase (below) when the whole group should share one database. Demo data is only used by the tests (`window.OJT_DEMO = true` or `"demo": true` in the config block).
+>
+> **PSA-SMU Word report:** open any weekly report and tap **Word** to download a .docx in the PSA-SMU format — same header, footer, fonts and tables as `templates/psa-smu-weekly-report.docx`. Hours always come from your submitted logs; the other fields are prefilled and editable, and your intern details are remembered on the device. To change the letterhead or footer, edit that .docx in Word (keep the `{{...}}` placeholders) and redeploy.
 
 ---
 

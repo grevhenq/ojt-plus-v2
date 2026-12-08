@@ -37,6 +37,8 @@ export function loadBackends() {
   });
   ctx.window = ctx;
   ctx.OJT_CONFIG = { supabaseUrl: '', supabaseAnonKey: '' };
+  ctx.OJT_DEMO = true; // the Preview tests run against the built-in demo data
+  ctx.queueMicrotask = queueMicrotask;
   vm.runInContext(core.code, ctx, { filename: 'index.html#ojt-core' });
   vm.runInContext(backend.code, ctx, { filename: 'index.html#backend' });
   return ctx;

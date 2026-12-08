@@ -302,8 +302,8 @@ create index if not exists audit_logs_shared on public.audit_logs(created_at des
 -- ---------------------------------------------------------------------------
 
 insert into public.app_settings(key, value) values
-  ('group_name',             to_jsonb('OJT+ Group'::text)),
-  ('required_hours',         to_jsonb(300)),
+  ('group_name',             to_jsonb('OJT+ Practicum Group'::text)),
+  ('required_hours',         to_jsonb(240)),
   ('standard_daily_minutes', to_jsonb(480)),
   ('credit_overtime',        to_jsonb(false)),
   ('allow_multiple_shifts',  to_jsonb(false)),
@@ -318,16 +318,16 @@ insert into public.app_settings(key, value) values
 on conflict (key) do nothing;
 
 insert into public.report_templates (name, institution, report_title, sections, signatories, is_default)
-select 'Standard weekly report', null, 'Weekly Accomplishment Report',
-  '[{"key":"student_info","title":"Student Information","enabled":true},
-    {"key":"daily_activities","title":"Daily Activities","enabled":true},
-    {"key":"weekly_accomplishments","title":"Weekly Accomplishments","enabled":true},
+select 'PSA-SMU weekly report', 'Philippine Statistics Authority', 'Weekly Practicum Accomplishment and Technical Progress Report',
+  '[{"key":"student_info","title":"Intern Information","enabled":true},
+    {"key":"weekly_accomplishments","title":"Weekly Accomplishment Summary","enabled":true},
+    {"key":"daily_activities","title":"Daily Activities and Accomplishments","enabled":true},
     {"key":"total_hours","title":"Total Hours Rendered","enabled":true},
-    {"key":"skills","title":"Knowledge and Skills Acquired","enabled":true},
-    {"key":"challenges","title":"Challenges Encountered","enabled":true},
+    {"key":"skills","title":"Technical and Professional Competencies Developed","enabled":true},
+    {"key":"challenges","title":"Challenges Encountered and Actions Taken","enabled":true},
     {"key":"observations","title":"Important Observations","enabled":false},
-    {"key":"reflection","title":"Student Reflection","enabled":true},
-    {"key":"supervisor_remarks","title":"Supervisor Remarks","enabled":true}]'::jsonb,
+    {"key":"reflection","title":"Key Learnings and Professional Reflection","enabled":true},
+    {"key":"supervisor_remarks","title":"Supervisor Remarks","enabled":false}]'::jsonb,
   '[{"label":"Prepared by","name":"{{student}}"},{"label":"Noted by","name":"{{supervisor}}"}]'::jsonb,
   true
 where not exists (select 1 from public.report_templates);
@@ -581,6 +581,10 @@ create trigger trg_templates_touch before update on public.report_templates for 
 create or replace function ojt_private.forbid_change() returns trigger
 language plpgsql set search_path = '' as $$
 begin
+  -- the one exception: an intern deleting their own log also removes that log's edit history
+  if tg_op = 'DELETE' and tg_table_name = 'ojt_log_revisions' and coalesce(current_setting('ojt.delete_log', true), '') = 'on' then
+    return old;
+  end if;
   raise exception using errcode = '42501',
     message = format('%s records are append-only and cannot be %s.', tg_table_name,
                      case tg_op when 'DELETE' then 'deleted' else 'modified' end);
@@ -602,8 +606,8 @@ create or replace function ojt_private.guard_ojt_log() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   if tg_op = 'DELETE' then
-    if old.status <> 'DRAFT' then
-      raise exception using errcode = '42501', message = 'Submitted logs cannot be deleted. Request a correction instead.';
+    if old.status <> 'DRAFT' and coalesce(current_setting('ojt.delete_log', true), '') <> 'on' then
+      raise exception using errcode = '42501', message = 'Use delete_ojt_log() to delete a submitted log.';
     end if;
     return old;
   end if;
@@ -1053,16 +1057,19 @@ language plpgsql security definer set search_path = '' as $$
 declare v_uid uuid := ojt_private.require_user(); v_old public.ojt_logs; v_row public.ojt_logs; c record;
         v_date date := nullif(p->>'work_date','')::date;
 begin
-  if p_reason is null or char_length(btrim(p_reason)) < 5 then
-    raise exception using errcode = '22023', message = 'Explain the correction (at least 5 characters).';
-  end if;
+  -- the note is optional; edits are still recorded as revisions
+  if p_reason is null or char_length(btrim(p_reason)) < 5 then p_reason := 'Edited by the intern'; end if;
   select * into v_old from public.ojt_logs where id = p_id and user_id = v_uid for update;
   if not found then raise exception using errcode = 'P0002', message = 'Log not found.'; end if;
   if v_old.status = 'DRAFT' then
     raise exception using errcode = '22023', message = 'Drafts can be edited directly; corrections are for submitted logs.';
   end if;
-  if v_date is distinct from v_old.work_date then
-    raise exception using errcode = '22023', message = 'The date of a submitted log cannot change. Correct the times or details only.';
+  if v_date is null then
+    raise exception using errcode = '22023', message = 'Date is required.';
+  end if;
+  if v_date <> v_old.work_date and not ojt_private.setting_bool('allow_multiple_shifts', false)
+     and exists (select 1 from public.ojt_logs where user_id = v_uid and work_date = v_date and id <> p_id) then
+    raise exception using errcode = '23505', message = 'You already have a log for this date.';
   end if;
   if nullif(p->>'time_out','') is null then
     raise exception using errcode = '22023', message = 'Time out is required.';
@@ -1080,6 +1087,7 @@ begin
     time_in = c.o_time_in, break_start = c.o_bs, break_end = c.o_be, time_out = c.o_time_out,
     break_minutes = c.o_break, rendered_minutes = c.o_rendered, credited_minutes = c.o_credited,
     overtime_minutes = c.o_overtime,
+    work_date = v_date,
     accomplishments = btrim(p->>'accomplishments'), tasks = nullif(btrim(p->>'tasks'),''),
     skills = nullif(btrim(p->>'skills'),''), challenges = nullif(btrim(p->>'challenges'),''),
     remarks = nullif(btrim(p->>'remarks'),''),
@@ -1102,6 +1110,21 @@ begin
     raise exception using errcode = 'P0002', message = 'Only your own drafts can be deleted.';
   end if;
   perform ojt_private.log_event(v_uid, 'log.draft_delete', 'ojt_log', p_id);
+end $$;
+
+-- Interns may delete any of their own logs (draft or submitted); the log's edit history goes with it.
+create or replace function public.delete_ojt_log(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := ojt_private.require_user(); v_old public.ojt_logs;
+begin
+  select * into v_old from public.ojt_logs where id = p_id and user_id = v_uid for update;
+  if not found then raise exception using errcode = 'P0002', message = 'Only your own logs can be deleted.'; end if;
+  perform set_config('ojt.delete_log', 'on', true);
+  delete from public.ojt_log_revisions where log_id = p_id;
+  delete from public.ojt_logs where id = p_id;
+  perform set_config('ojt.delete_log', 'off', true);
+  perform ojt_private.log_event(v_uid, 'log.delete', 'ojt_log', p_id,
+    jsonb_build_object('work_date', v_old.work_date, 'status', v_old.status, 'credited_minutes', v_old.credited_minutes));
 end $$;
 
 -- ---- Shared dashboard (aggregates only — never log text) ----
@@ -1856,6 +1879,7 @@ grant execute on function
   public.touch_session(),
   public.save_ojt_log(jsonb), public.submit_ojt_log(uuid), public.correct_ojt_log(uuid, jsonb, text),
   public.delete_draft_log(uuid),
+  public.delete_ojt_log(uuid),
   public.group_overview(), public.group_calendar(date, date), public.group_activity(int), public.group_balances(),
   public.create_expense(jsonb), public.void_expense(uuid, text),
   public.create_payment(jsonb), public.respond_payment(uuid, text, text), public.cancel_payment(uuid, text),
