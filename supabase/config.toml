@@ -1,0 +1,21 @@
+# Supabase CLI configuration for OJT+ 2.0 (only the parts this project relies on).
+# The functions verify the caller themselves (pin-auth is public by design;
+# admin-users and generate-report call public.me(), which requires a live OJT+
+# session). JWT verification at the gateway is therefore disabled so that the new
+# non-JWT publishable keys (sb_publishable_…) also work.
+
+# Local identifier for the Supabase CLI (any name). Link the real project with `supabase link`.
+project_id = "ojt-plus"
+
+[functions.pin-auth]
+verify_jwt = false
+
+[functions.admin-users]
+verify_jwt = false
+
+[functions.generate-report]
+verify_jwt = false
+
+[auth]
+# OJT+ never uses email sign-up. Members are created by an administrator.
+enable_signup = false

@@ -1,0 +1,12 @@
+{
+  "name": "ojt-plus-tests",
+  "private": true,
+  "type": "module",
+  "description": "Automated tests for OJT+ 2.0: pure logic from index.html and the full SQL migration (RLS, triggers, RPCs) on an in-process Postgres (PGlite).",
+  "scripts": {
+    "test": "node --test --test-reporter=spec"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.17"
+  }
+}

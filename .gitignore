@@ -1,0 +1,12 @@
+# Dependencies and local tooling
+node_modules/
+tests/node_modules/
+.claude/
+.DS_Store
+
+# Supabase CLI local state and secrets — never commit these
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+.env
+.env.*
