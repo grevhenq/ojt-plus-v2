@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="OJT+">
 <meta name="description" content="OJT+ — daily OJT logs, weekly reports and shared expenses for internship groups.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-IKXYldonHBhu7yNOL5skvFxKdztucpa0xCyybF3yNxU=' 'sha256-FB+Nr9chrPmxmr8dcYiaAiPtU+IHXgNPllnrrkXv5HI=' 'sha256-YhnMF18c9jZMCLm7VQJb2P4yn8Fs/2Ae5nkCiiz7CtI=' 'sha256-5wJPszsPv8ZeM1Gk/kvTOX2d9aO3XSP6QLyej5RNmLw=' 'sha256-64iHjo2Qjid8BaNfMuVWrqnqvTwLeE+pcY0UnrXxrLU=' 'sha256-EM9xPJ8GhdbMRRvSVoocK72ccBZGGslIoBy8Gx7flTc=' 'sha256-osB7OBtxIr5eLKyJ0cOKEp1qE6RY4dOYx2D8lIkGosA=' 'sha256-2nmFrXah2La/t7c5HE4OpoL5hlahIZDzi3WyGPDpGWg=' 'sha256-sf0dKYMbPhYfHgYCSinTDDAm43eYCZIuB+A0jsafMkM=' 'sha256-eQiKZLovzU6vKFafsGKlsJAv3w/TrExsNO1xYh2vjYQ=' 'sha256-sYMABIPb2Rj6IMe6UJYcUiHA4JpZK5ZUgzCZuWVR3WM='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' blob: https://*.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-IKXYldonHBhu7yNOL5skvFxKdztucpa0xCyybF3yNxU=' 'sha256-FB+Nr9chrPmxmr8dcYiaAiPtU+IHXgNPllnrrkXv5HI=' 'sha256-YhnMF18c9jZMCLm7VQJb2P4yn8Fs/2Ae5nkCiiz7CtI=' 'sha256-sg6ASvz9+phM4Pa9mMWxWBlRqnWef46GksoSHPDgj/A=' 'sha256-64iHjo2Qjid8BaNfMuVWrqnqvTwLeE+pcY0UnrXxrLU=' 'sha256-EM9xPJ8GhdbMRRvSVoocK72ccBZGGslIoBy8Gx7flTc=' 'sha256-osB7OBtxIr5eLKyJ0cOKEp1qE6RY4dOYx2D8lIkGosA=' 'sha256-2nmFrXah2La/t7c5HE4OpoL5hlahIZDzi3WyGPDpGWg=' 'sha256-CCED38f8L+MGcd+UAq5XhSxhHZn//1Kl25BWGo1/DBU=' 'sha256-eQiKZLovzU6vKFafsGKlsJAv3w/TrExsNO1xYh2vjYQ=' 'sha256-sYMABIPb2Rj6IMe6UJYcUiHA4JpZK5ZUgzCZuWVR3WM='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' blob: https://*.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OJT+</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237C6CFF'/%3E%3Cstop offset='.45' stop-color='%235B4BF5'/%3E%3Cstop offset='1' stop-color='%2314B8A6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Segoe UI,sans-serif' font-size='26' font-weight='800' text-anchor='middle' fill='white'%3EO+%3C/text%3E%3C/svg%3E">
@@ -2314,29 +2314,19 @@ code,.mono{font-family:var(--mono);font-size:.92em}
   // ── Quick add action sheet ────────────────────────────────────────────────
   App.actions['quick-add'] = async () => {
     const fab = $('.fab'); fab.classList.add('open');
-    const logs = await App.data('logs').catch(() => []);
-    const today = App.today();
-    const open = logs.find((l) => l.work_date === today && l.status === 'DRAFT' && !l.time_out);
-    const doneToday = logs.some((l) => l.work_date === today && l.status !== 'DRAFT');
-    const tile = (k, ic, t, d, tone = '') => h`<button class="action-tile" data-q="${k}"><span class="stat-icon ${tone}" style="margin:0">${icon(ic)}</span><div><div class="t">${t}</div><div class="d">${d}</div></div></button>`;
+    const tile = (k, ic, t, d, tone = '') => h`<button class="action-tile" data-q="${k}" style="flex-direction:row;align-items:center;min-height:76px;gap:14px"><span class="stat-icon ${tone}" style="margin:0">${icon(ic)}</span><div><div class="t">${t}</div><div class="d">${d}</div></div></button>`;
     const s = openSheet({
       title: 'Quick add',
-      body: h`<div class="actions-grid">
-        ${open ? tile('timeout', 'stop', 'Time out now', `Clocked in at ${C.fmtTime(open.time_in)}`, 'amber')
-          : tile('timein', 'play', 'Time in now', doneToday && !App.settings.allow_multiple_shifts ? 'Today is already logged' : `Starts today’s log at ${C.fmtTime(App.nowTime())}`, 'green')}
-        ${tile('log', 'clock', 'Daily log', 'Record hours and accomplishments')}
-        ${tile('expense', 'receipt', 'Shared expense', 'Split a cost with the group', 'violet')}
-        ${tile('payment', 'send', 'Record payment', 'Send money to a groupmate', 'green')}
-        ${tile('report', 'spark', 'Weekly report', 'Generate from your logs', 'violet')}
-        ${App.me.is_admin ? tile('member', 'user', 'Add member', 'Create a PIN for a new intern') : tile('calendar', 'cal', 'My calendar', 'See days you’ve logged')}
+      body: h`<div class="actions-grid" style="grid-template-columns:1fr">
+        ${tile('log', 'clock', 'Add Daily Log', 'Record hours and accomplishments')}
+        ${tile('expense', 'receipt', 'Add Expense', 'Split a cost with the group', 'violet')}
+        ${tile('payment', 'send', 'Record Payment', 'Send money to a groupmate', 'green')}
       </div>`,
       onClose: () => fab.classList.remove('open'),
     });
     s.el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-q]'); if (!b) return;
       const k = b.dataset.q;
-      if (k === 'timein') return busy(b, () => App.clockIn().then(() => s.close()));
-      if (k === 'timeout') return busy(b, () => App.clockOut(open).then(() => s.close()));
       s.close();
       setTimeout(() => {
         if (k === 'log') App.openLogForm();
@@ -3508,26 +3498,62 @@ code,.mono{font-family:var(--mono);font-size:.92em}
 
   // ── My Expenses subview ─────────────────────────────────────────────────
   const XF = { show: 'mine', q: '' };
+  // Per-person ledger: every item between me and one member, itemized (never netted across the group).
+  // Positive cents = they owe me; negative = I owe them. Same sign rules as App.statement.
+  function personLedger(ex, pays, adjs) {
+    const me = App.me.id, P = new Map();
+    const get = (id) => { if (!P.has(id)) P.set(id, { id, items: [], pending: [], net: 0 }); return P.get(id); };
+    ex.filter((e) => e.status === 'ACTIVE').forEach((e) => {
+      if (e.payer_id === me) {
+        e.expense_splits.forEach((s) => {
+          if (s.user_id !== me && N(s.share_cents)) get(s.user_id).items.push({ date: e.expense_date, ts: e.created_at, exp: e.id, icon: CAT_ICON[e.category] || 'receipt', text: e.title, sub: 'You paid · their share', cents: N(s.share_cents) });
+        });
+      } else if (myShare(e)) {
+        get(e.payer_id).items.push({ date: e.expense_date, ts: e.created_at, exp: e.id, icon: CAT_ICON[e.category] || 'receipt', text: e.title, sub: 'They paid · your share', cents: -myShare(e) });
+      }
+    });
+    pays.filter((p) => (p.sender_id === me) !== (p.recipient_id === me)).forEach((p) => {
+      const out = p.sender_id === me, other = out ? p.recipient_id : p.sender_id;
+      const it = { date: p.payment_date, ts: p.created_at, exp: '', icon: 'send', text: out ? 'You paid them' : 'They paid you', sub: p.method, cents: out ? N(p.amount_cents) : -N(p.amount_cents) };
+      if (p.status === 'CONFIRMED') get(other).items.push(it);
+      else if (p.status === 'PENDING') get(other).pending.push(it);
+    });
+    adjs.filter((a) => a.status === 'APPROVED' && (a.from_user_id === me) !== (a.to_user_id === me)).forEach((a) => {
+      const out = a.from_user_id === me, other = out ? a.to_user_id : a.from_user_id;
+      get(other).items.push({ date: (a.decided_at || a.created_at).slice(0, 10), ts: a.decided_at || a.created_at, exp: '', icon: 'swap', text: a.kind === 'REVERSAL' ? 'Reversal' : 'Correction', sub: a.reason, cents: out ? N(a.amount_cents) : -N(a.amount_cents) });
+    });
+    const people = [...P.values()];
+    people.forEach((p) => { p.items.sort((a, b) => (a.date + a.ts < b.date + b.ts ? 1 : -1)); p.net = p.items.reduce((s, x) => s + x.cents, 0); });
+    return people.sort((a, b) => Math.abs(b.net) - Math.abs(a.net) || App.name(a.id).localeCompare(App.name(b.id)));
+  }
+  function personCard(p) {
+    const tone = p.net > 0 ? 'pos' : p.net < 0 ? 'neg' : 'muted';
+    const line = (x, pending) => h`<div class="${x.exp ? 'li tap' : 'li'}" data-pexp="${x.exp}" ${x.exp ? 'role=button tabindex=0' : ''}>
+      <span class="stat-icon ${x.cents > 0 ? 'green' : x.cents < 0 ? 'violet' : ''}" style="margin:0;width:30px;height:30px;border-radius:10px">${icon(x.icon, 'sm')}</span>
+      <div class="grow"><div class="title ellipsis" style="font-size:14px">${x.text}</div><div class="meta">${C.fmtDate(x.date, 'short')} · ${x.sub}</div></div>
+      <div style="text-align:right"><div class="amt ${pending ? 'muted' : x.cents > 0 ? 'pos' : 'neg'}">${C.formatPeso(x.cents, { sign: true })}</div>
+      <div class="xs ${pending ? '' : 'muted'}" style="${pending ? 'color:var(--amber)' : ''}">${pending ? 'pending · not counted' : x.cents > 0 ? (x.exp ? 'owes you' : 'you paid') : (x.exp ? 'you owe' : 'they paid')}</div></div></div>`;
+    return h`<section class="card c12 pl">
+      <div class="row" style="gap:12px">${avatar(App.name(p.id), App.color(p.id))}
+        <div class="grow"><div class="strong" style="font-size:16px">${App.name(p.id)}</div>
+          <div class="small muted">${p.net > 0 ? 'Owes you' : p.net < 0 ? 'You owe' : 'Settled'} · ${p.items.length} item${p.items.length === 1 ? '' : 's'}</div></div>
+        <div style="text-align:right"><div class="amt strong ${tone}" style="font-size:18px">${C.formatPeso(Math.abs(p.net))}</div>
+          ${p.net < 0 ? h`<button class="btn sm" data-settle="${p.id}" data-amt="${-p.net}" style="margin-top:4px">${icon('send', 'sm')}Pay</button>` : ''}</div></div>
+      <div class="list" style="margin-top:8px;border-top:1px solid var(--line-soft)">${p.items.map((x) => line(x, false))}${p.pending.map((x) => line(x, true))}</div></section>`;
+  }
+
   App.subviews.expenses = async function () {
-    const [ex, bal] = await Promise.all([App.data('expenses'), App.data('balances')]);
-    const me = App.me.id, b = bal.find((x) => x.user_id === me) || {};
-    const net = N(b.net_cents);
-    const sugg = C.suggestSettlements(U.nets(bal)).filter((s) => s.from === me || s.to === me);
-    const row = (k, v, cls = '') => h`<div class="setting-row" style="min-height:44px"><span class="muted">${k}</span><span class="tabular strong ${cls}">${v}</span></div>`;
+    const [ex, pays, adjs] = await Promise.all([App.data('expenses'), App.data('payments'), App.data('adjustments')]);
+    const people = personLedger(ex, pays, adjs);
+    const owesMe = people.filter((p) => p.net > 0), iOwe = people.filter((p) => p.net < 0), even = people.filter((p) => p.net === 0 && (p.items.length || p.pending.length));
+    const group = (title, sub, list) => h`<div class="c12 list-divider" style="padding:10px 2px 0"><span>${title}</span><span>${sub}</span></div>${list.map(personCard)}`;
     const html = h`<div class="grid" id="xGrid">
-      <section class="card c5 tint"><div class="card-head"><h2 class="card-title">My balance</h2>${icon('wallet')}</div>
-        <div class="stat"><div class="k">${net > 0 ? 'The group owes you' : net < 0 ? 'You owe the group' : 'You’re settled up'}</div>
-          <div class="v ${net > 0 ? 'pos' : net < 0 ? 'neg' : ''}"><span data-count="${Math.abs(net)}" data-fmt="peso">₱0.00</span></div></div>
-        <div style="margin-top:8px">${row('Paid for the group', C.formatPeso(b.paid_for_group_cents))}${row('My share of expenses', C.formatPeso(-N(b.share_cents)))}
-          ${row('Payments I sent (confirmed)', C.formatPeso(b.payments_sent_cents))}${row('Payments I received (confirmed)', C.formatPeso(-N(b.payments_received_cents)))}
-          ${N(b.adjustments_out_cents) || N(b.adjustments_in_cents) ? row('Approved adjustments', C.formatPeso(N(b.adjustments_out_cents) - N(b.adjustments_in_cents), { sign: true })) : ''}
-          ${N(b.pending_in_cents) || N(b.pending_out_cents) ? h`<div class="callout amber" style="margin-top:10px">${icon('clock')}<div>Not yet counted: ${N(b.pending_out_cents) ? `${C.formatPeso(b.pending_out_cents)} you sent` : ''}${N(b.pending_out_cents) && N(b.pending_in_cents) ? ' and ' : ''}${N(b.pending_in_cents) ? `${C.formatPeso(b.pending_in_cents)} sent to you` : ''} — waiting for confirmation.</div></div>` : ''}</div>
-        <div class="row wrap" style="margin-top:14px"><button class="btn" data-x="add">${icon('plus')}Add expense</button><button class="btn secondary" data-x="pay">${icon('send')}Record payment</button></div></section>
-      <section class="card c7"><div class="card-head"><div><h2 class="card-title">Settle up</h2><p class="card-sub">Fewest transfers that clear everyone’s balance</p></div></div>
-        ${sugg.length ? h`<div class="list">${sugg.map((s) => h`<div class="li">${avatar(App.name(s.from === me ? s.to : s.from), App.color(s.from === me ? s.to : s.from), 'sm')}
-          <div class="grow"><div class="title">${s.from === me ? `You pay ${App.name(s.to)}` : `${App.name(s.from)} pays you`}</div><div class="meta">${s.from === me ? 'Record it here, then they confirm receipt' : 'You’ll be asked to confirm when they record it'}</div></div>
-          <span class="amt">${C.formatPeso(s.cents)}</span>${s.from === me ? h`<button class="btn sm" data-settle="${s.to}" data-amt="${s.cents}">Pay</button>` : ''}</div>`)}</div>`
-          : U.empty('check-circle', 'Nothing to settle', net === 0 ? 'Your confirmed balance is zero.' : 'Pending payments may already cover your balance.')}</section>
+      <div class="c12 row wrap" style="gap:8px"><button class="btn" data-x="add">${icon('plus')}Add expense</button><button class="btn secondary" data-x="pay">${icon('send')}Record payment</button></div>
+      ${iOwe.length ? group('You owe', `${iOwe.length} ${iOwe.length === 1 ? 'person' : 'people'}`, iOwe) : ''}
+      ${owesMe.length ? group('Owes you', `${owesMe.length} ${owesMe.length === 1 ? 'person' : 'people'}`, owesMe) : ''}
+      ${!iOwe.length && !owesMe.length ? h`<section class="card c12">${U.empty('check-circle', 'Nobody owes anybody', 'When you share an expense, each person you owe — or who owes you — gets their own list here.')}</section>` : ''}
+      ${even.length ? h`<section class="card c12"><details class="disclosure"><summary><span class="strong">Settled with ${even.length} ${even.length === 1 ? 'person' : 'people'}</span>${icon('chev-r', 'sm chev')}</summary>
+        <div class="stack" style="margin-top:8px">${even.map(personCard)}</div></details></section>` : ''}
       <section class="card c12"><div class="row wrap between" style="gap:10px;margin-bottom:8px"><h2 class="card-title">Expense ledger</h2>
         <div class="row wrap" style="gap:8px"><div class="segmented sm" id="xSeg" role="tablist"><span class="thumb"></span>${[['mine', 'Involving me'], ['all', 'All visible'], ['void', 'Voided']].map(([k, t]) => h`<button role="tab" data-xs="${k}" aria-selected="${XF.show === k}">${t}</button>`)}</div>
         <div class="field" style="min-width:160px"><label class="sr-only" for="xQ">Search expenses</label><input id="xQ" type="search" placeholder="Search…" value="${XF.q}"></div></div></div>
@@ -3551,6 +3577,7 @@ code,.mono{font-family:var(--mono);font-size:.92em}
         g.querySelector('#xSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-xs]'); if (!b) return; XF.show = b.dataset.xs; g.querySelectorAll('[data-xs]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); syncSegment(g.querySelector('#xSeg')); transition(paint); });
         let t; g.querySelector('#xQ').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { XF.q = e.target.value.trim(); paint(); }, 160); });
         g.addEventListener('click', (e) => {
+          const pe = e.target.closest('[data-pexp]'); if (pe && pe.dataset.pexp) return App.openExpense(pe.dataset.pexp);
           const b = e.target.closest('[data-x],[data-settle]'); if (!b) return;
           if (b.dataset.x === 'add') App.openExpenseForm();
           if (b.dataset.x === 'pay') App.openPaymentForm();
