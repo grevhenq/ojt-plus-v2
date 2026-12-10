@@ -32,23 +32,23 @@
 }
 
 /* ───── Feature colours ─────
-   Each feature owns one calm, muted colour: Calendar blue · Expenses green · Payments orange.
+   Each feature owns one calm, muted colour: Calendar blue · Expenses red · Payments green.
    --sec  = solid tile/fill   --sec-ink = text on white   --sec-tint = soft background
    People (avatars) never use these: they are soft pastel circles in a different muted palette (see .avatar). */
-:root{--c-cal:#4A7DB8;--c-exp:#4F9A6B;--c-pay:#C98449;--c-mail:#7F62B8}
+:root{--c-cal:#4A7DB8;--c-exp:#C25A52;--c-pay:#4F9A6B;--c-mail:#7F62B8}
 [data-sec="calendar"]{--sec:var(--c-cal);--sec-ink:#36618F;--sec-tint:rgba(74,125,184,.10)}
-[data-sec="expenses"]{--sec:var(--c-exp);--sec-ink:#36744C;--sec-tint:rgba(79,154,107,.11)}
-[data-sec="payments"]{--sec:var(--c-pay);--sec-ink:#975A26;--sec-tint:rgba(201,132,73,.12)}
+[data-sec="expenses"]{--sec:var(--c-exp);--sec-ink:#A2433C;--sec-tint:rgba(194,90,82,.10)}
+[data-sec="payments"]{--sec:var(--c-pay);--sec-ink:#36744C;--sec-tint:rgba(79,154,107,.11)}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){--c-cal:#5E8CC0;--c-exp:#5E9E74;--c-pay:#C68B57;--c-mail:#8F76C4}
   :root:not([data-theme="light"]) [data-sec="calendar"]{--sec-ink:#9DB9DC;--sec-tint:rgba(94,140,192,.16)}
-  :root:not([data-theme="light"]) [data-sec="expenses"]{--sec-ink:#97C7A6;--sec-tint:rgba(94,158,116,.15)}
-  :root:not([data-theme="light"]) [data-sec="payments"]{--sec-ink:#DDB38C;--sec-tint:rgba(198,139,87,.16)}
+  :root:not([data-theme="light"]) [data-sec="expenses"]{--sec-ink:#E8A39C;--sec-tint:rgba(201,87,79,.17)}
+  :root:not([data-theme="light"]) [data-sec="payments"]{--sec-ink:#97C7A6;--sec-tint:rgba(94,158,116,.15)}
 }
 :root[data-theme="dark"]{--c-cal:#5E8CC0;--c-exp:#5E9E74;--c-pay:#C68B57;--c-mail:#8F76C4}
 :root[data-theme="dark"] [data-sec="calendar"]{--sec-ink:#9DB9DC;--sec-tint:rgba(94,140,192,.16)}
-:root[data-theme="dark"] [data-sec="expenses"]{--sec-ink:#97C7A6;--sec-tint:rgba(94,158,116,.15)}
-:root[data-theme="dark"] [data-sec="payments"]{--sec-ink:#DDB38C;--sec-tint:rgba(198,139,87,.16)}
+:root[data-theme="dark"] [data-sec="expenses"]{--sec-ink:#E8A39C;--sec-tint:rgba(201,87,79,.17)}
+:root[data-theme="dark"] [data-sec="payments"]{--sec-ink:#97C7A6;--sec-tint:rgba(94,158,116,.15)}
 
 /* People: pastel circles with dark initials, so a person never reads as a feature */
 .avatar{background:color-mix(in srgb,var(--c) 24%,#fff);color:color-mix(in srgb,var(--c) 70%,#000);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 30%,transparent);font-weight:600}
@@ -157,7 +157,7 @@ h1,h2,h3,.card-title,.section-title,.large-title,.sheet-head h2,.lock h1,.stat .
 :root[data-theme="dark"] .segmented .thumb{background:#636366}
 
 /* Section switcher on Home: a full-width segmented control */
-.pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:2px;margin:0;border-radius:9px;background:var(--fill);overflow:visible}
+.pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:2px;margin:0;border-radius:9px;background:var(--fill);overflow:visible}
 .pill{justify-content:center;min-height:32px;padding:0 4px;border-radius:7px;font-size:13px;font-weight:500;color:var(--ink);gap:4px}
 .pill .icon{display:none}
 .pill[aria-selected="true"],:root[data-theme="dark"] .pill[aria-selected="true"]{background:var(--sec,var(--surface));color:#fff;font-weight:600;
@@ -350,3 +350,22 @@ h1,h2,h3,.card-title,.section-title,.large-title,.sheet-head h2,.lock h1,.stat .
 .ev-aud{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
 .icon-btn.spin .icon{animation:spin360 .8s linear infinite}
 @keyframes spin360{to{transform:rotate(360deg)}}
+/* ───── Section bar: the one place to add something, same in Calendar, Expenses and Payments ───── */
+.sec-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.sec-bar-l{display:flex;align-items:center;gap:8px;min-width:0}
+.sec-card .sec-bar{margin:0}
+.sec-bar>.btn{margin-left:auto}
+.sec-head .sec-agi{flex:none;width:52px;height:52px;overflow:visible}
+.sec-head .sec-agi .mascot{display:block;margin:-8px 0 0 -4px}
+.sec-head .sec-act{white-space:nowrap}
+.sec-head{height:84px;box-sizing:border-box;flex-wrap:nowrap}
+.sec-head .grow{min-width:0}.sec-head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-head .sec-act{width:184px;justify-content:center;flex:none}
+@media (max-width:400px){.sec-head .sec-act{width:160px;padding:0 10px}}
+/* Upcoming: date tile (19 / DEC) instead of an icon */
+.date-tile{flex:none;width:44px;height:48px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(74,125,184,.12);color:#36618F;line-height:1}
+:root[data-theme="dark"] .date-tile{background:rgba(94,140,192,.18);color:#9DB9DC}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .date-tile{background:rgba(94,140,192,.18);color:#9DB9DC}}
+.date-tile b{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.date-tile i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
