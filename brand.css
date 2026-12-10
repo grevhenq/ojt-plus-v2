@@ -80,6 +80,12 @@ h1,h2,h3,.card-title,.section-title,.large-title,.sheet-head h2,.lock h1,.stat .
 .topbar{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px)}
 .topbar.scrolled{border-bottom:.5px solid var(--line)}
 .brandmark{background:var(--blue);box-shadow:none;border-radius:9px;font-size:10.5px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+/* Logo: Agi + OJT+ (start-up and error screens); in the top bar, Agi's badge beside the OJT+ wordmark */
+.brandmark.logo{background:none;padding:0;overflow:hidden;border-radius:22.5%;font-size:0;box-shadow:0 0 0 .5px rgba(0,0,0,.06)}
+.brandmark.logo svg{display:block;width:100%;height:100%}
+.brandmark.logo.lg{width:84px;height:84px;margin:0 auto 18px}
+.brand .brandmark.logo{width:32px;height:32px;border-radius:9px}
+.brand-word{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--blue)}
 .icon-btn{color:var(--blue)}
 .icon-btn:hover{background:var(--fill)}
 .badge-dot{background:#C9574F;border-color:var(--glass)}
