@@ -2332,7 +2332,7 @@ code,.mono{font-family:var(--mono);font-size:.92em}
     empty: (ic, t, p, btn = '') => h`<div class="empty">${ic === 'alert' ? h`<div class="glyph">${icon(ic)}</div>` : raw(Mascot('relax', 84))}<div class="t">${t}</div><p>${p}</p>${btn}</div>`,
     greeting() {
       const hr = Number(App.nowTime().slice(0, 2));
-      return hr < 5 ? 'Good Evening' : hr < 12 ? 'Good Morning' : hr < 18 ? 'Good Afternoon' : 'Good Rvening';
+      return hr < 5 ? 'Good evening' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
     },
     pct: (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 1000) / 10) : 0),
     stat(ic, tone, k, v, n, opts = {}) {
