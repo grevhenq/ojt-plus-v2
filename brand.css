@@ -32,24 +32,21 @@
 }
 
 /* ───── Feature colours ─────
-   Each feature owns one calm, muted colour: Calendar blue · Expenses green · Payments orange · Email purple.
+   Each feature owns one calm, muted colour: Calendar blue · Expenses green · Payments orange.
    --sec  = solid tile/fill   --sec-ink = text on white   --sec-tint = soft background
    People (avatars) never use these: they are soft pastel circles in a different muted palette (see .avatar). */
 :root{--c-cal:#4A7DB8;--c-exp:#4F9A6B;--c-pay:#C98449;--c-mail:#7F62B8}
 [data-sec="calendar"]{--sec:var(--c-cal);--sec-ink:#36618F;--sec-tint:rgba(74,125,184,.10)}
-[data-sec="email"]{--sec:var(--c-mail);--sec-ink:#5F4794;--sec-tint:rgba(127,98,184,.10)}
 [data-sec="expenses"]{--sec:var(--c-exp);--sec-ink:#36744C;--sec-tint:rgba(79,154,107,.11)}
 [data-sec="payments"]{--sec:var(--c-pay);--sec-ink:#975A26;--sec-tint:rgba(201,132,73,.12)}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){--c-cal:#5E8CC0;--c-exp:#5E9E74;--c-pay:#C68B57;--c-mail:#8F76C4}
   :root:not([data-theme="light"]) [data-sec="calendar"]{--sec-ink:#9DB9DC;--sec-tint:rgba(94,140,192,.16)}
-  :root:not([data-theme="light"]) [data-sec="email"]{--sec-ink:#B6A3DE;--sec-tint:rgba(143,118,196,.16)}
   :root:not([data-theme="light"]) [data-sec="expenses"]{--sec-ink:#97C7A6;--sec-tint:rgba(94,158,116,.15)}
   :root:not([data-theme="light"]) [data-sec="payments"]{--sec-ink:#DDB38C;--sec-tint:rgba(198,139,87,.16)}
 }
 :root[data-theme="dark"]{--c-cal:#5E8CC0;--c-exp:#5E9E74;--c-pay:#C68B57;--c-mail:#8F76C4}
 :root[data-theme="dark"] [data-sec="calendar"]{--sec-ink:#9DB9DC;--sec-tint:rgba(94,140,192,.16)}
-:root[data-theme="dark"] [data-sec="email"]{--sec-ink:#B6A3DE;--sec-tint:rgba(143,118,196,.16)}
 :root[data-theme="dark"] [data-sec="expenses"]{--sec-ink:#97C7A6;--sec-tint:rgba(94,158,116,.15)}
 :root[data-theme="dark"] [data-sec="payments"]{--sec-ink:#DDB38C;--sec-tint:rgba(198,139,87,.16)}
 
@@ -201,7 +198,7 @@ h1,h2,h3,.card-title,.section-title,.large-title,.sheet-head h2,.lock h1,.stat .
 .cal .dots i.rem{background:transparent;box-shadow:inset 0 0 0 1.4px var(--sec,var(--c-cal))}
 .cal .day.sel .dots i{background:#fff}.cal .day.sel .dots i.rem{background:transparent;box-shadow:inset 0 0 0 1.4px #fff}
 
-/* Email recipients */
+/* People picker (event attendees) */
 .rcpt{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:3px 14px 3px 3px;border-radius:999px;border:0;
   background:var(--fill);font-weight:500;font-size:15px;cursor:pointer;transition:background 120ms,color 120ms}
 .rcpt[aria-pressed="true"]{background:var(--blue);color:#fff}
@@ -291,18 +288,18 @@ h1,h2,h3,.card-title,.section-title,.large-title,.sheet-head h2,.lock h1,.stat .
   .topbar-inner{height:52px}
   .tabbar{left:max(16px,var(--safe-l));right:max(16px,var(--safe-r));bottom:max(8px,calc(var(--safe-b) - 14px));padding:0;
     background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .tabbar-inner{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 62px;gap:0;max-width:none;align-items:center}
+  .tabbar-inner{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 62px;gap:0;max-width:none;align-items:center}
   .tabbar-inner::before{content:"";position:absolute;left:0;top:0;bottom:0;right:72px;border-radius:999px;background:var(--glass);
     -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
     box-shadow:0 0 0 .5px var(--glass-line),0 8px 30px -8px rgba(0,0,0,.20)}
   .tab{position:relative;z-index:1;min-height:58px;margin:4px 2px;border-radius:999px;font-size:10px;font-weight:500;color:var(--ink);gap:2px}
   .tab:first-child{margin-left:5px}
-  .tab:nth-child(5){margin-right:15px}
+  .tab:nth-child(4){margin-right:15px}
   .tab .icon{width:24px;height:24px;stroke-width:1.8}
   .tab[aria-selected="true"]{color:var(--sec-ink,var(--blue));background:var(--sec-tint,var(--fill))}
   .tab[aria-selected="true"] .icon{transform:none;stroke-width:2.2}
   .tab .badge-dot{top:4px;right:calc(50% - 20px);border-color:transparent}
-  .fab{order:5;grid-column:5;width:62px;height:62px;margin:0;border:0;color:var(--blue);background:var(--glass);
+  .fab{order:5;grid-column:4;width:62px;height:62px;margin:0;border:0;color:var(--blue);background:var(--glass);
     -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
     box-shadow:0 0 0 .5px var(--glass-line),0 8px 30px -8px rgba(0,0,0,.20)}
   .fab .icon{stroke-width:2.2}
@@ -324,36 +321,32 @@ h1,h2,h3,.card-title,.section-title,.large-title,.sheet-head h2,.lock h1,.stat .
 .hero-agi .agi-wrap.talking .agi-say{transform:none}
 .hero-agi .agi-say::after{right:-4px;bottom:auto;top:calc(50% - 5px);box-shadow:.5px -.5px 0 var(--line)}
 
-/* ───── Email: Inbox | Write, Mail-style list and reader ───── */
-.em-seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
-.em-seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.em-seg button[aria-selected="true"]{background:var(--surface);border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
-:root[data-theme="dark"] .em-seg button[aria-selected="true"]{background:#636366}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .em-seg button[aria-selected="true"]{background:#636366}}
-.em-count{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--c-mail);color:#fff;font-size:11px;font-weight:600;display:inline-grid;place-items:center}
-.em-inbox{padding-bottom:8px}
-.em-search{margin:0 0 6px}
-.em-search .input{min-height:38px;padding:8px 12px;font-size:16px;border-radius:10px}
-.em-list{margin:0 -16px}
-.em-loading{padding:22px 16px;text-align:center}
-.em-row{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;padding:11px 16px;text-align:left;background:none;border:0;cursor:pointer}
-.em-row+.em-row::before{content:"";position:absolute;top:0;left:64px;right:0;border-top:.5px solid var(--line)}
-.em-row:active{background:var(--fill)}
-.em-av{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:600;color:#fff;
-  background:linear-gradient(180deg,#A5A8AE,#83868C)}
-.em-av.lg{width:44px;height:44px;font-size:18px}
-.em-from{font-size:16px;font-weight:500;color:var(--ink)}
-.em-row.unread .em-from{font-weight:700}
-.em-when{flex:none;font-size:14px;color:var(--muted)}
-.em-sub{display:block;font-size:15px;color:var(--ink)}
-.em-row.unread .em-sub{font-weight:600}
-.em-snip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3;color:var(--muted)}
-.em-row .grow{display:flex;flex-direction:column;gap:1px;min-width:0}
-.em-dot{position:absolute;left:5px;top:24px;width:9px;height:9px;border-radius:50%;background:var(--c-mail)}
-.em-foot{padding:8px 0 0;border-top:.5px solid var(--line);margin-top:4px}
-.em-fine{text-align:center;line-height:1.4}
-.em-meta{align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:.5px solid var(--line)}
-.em-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.5;color:var(--ink)}
-.em-ai{border:1.5px solid var(--sec,var(--blue))!important}
-.icon-btn.spin .icon{animation:emSpin .8s linear infinite}
-@keyframes emSpin{to{transform:rotate(360deg)}}
+/* ───── People lists (Expenses: You Owe / Owes You · Payments: For Your / Their Confirmation) ─────
+   One row per person with their amount; tap to open the breakdown. */
+.pp-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 4px}
+.pp-total .amt{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.pp{border-top:.5px solid var(--line)}
+.pp>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pp>summary::-webkit-details-marker{display:none}
+.pp>summary .grow{min-width:0}
+.pp>summary .name{font-weight:600;font-size:16px}
+.pp>summary .amt{font-weight:600;font-size:16px;white-space:nowrap}
+.pp>summary .chev{flex:none;color:var(--faint);transition:transform 200ms cubic-bezier(.3,.7,.3,1)}
+.pp[open]>summary .chev{transform:rotate(90deg)}
+.pp-body{margin:0 0 10px 46px;padding:2px 0 0;border-top:.5px solid var(--line-soft)}
+.pp-body .li{padding-left:0;padding-right:0}
+.pp-act{display:flex;justify-content:flex-end;gap:8px;padding:8px 0 2px}
+.pp-none{padding:10px 0 4px;color:var(--muted);font-size:15px}
+.amt.pos{color:var(--green)}.amt.neg{color:var(--red)}
+
+/* ───── Calendar: Shared | Personal, and who an event is for ───── */
+.cal-mode{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:0 0 10px}
+.cal-mode button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cal-mode button[aria-selected="true"]{background:var(--surface);border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+:root[data-theme="dark"] .cal-mode button[aria-selected="true"]{background:#636366}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cal-mode button[aria-selected="true"]{background:#636366}}
+.aud-seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+.aud-who{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ev-aud{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.icon-btn.spin .icon{animation:spin360 .8s linear infinite}
+@keyframes spin360{to{transform:rotate(360deg)}}
